@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guesser Game & Tests</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Montserrat Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+    <style>
+        /* Base styling */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #e0e0e0; /* Light gray background */
+            color: #333;
+        }
+
+        /* Claymorphism card effect */
+        .game-card {
+            background-color: #e0e0e0;
+            border-radius: 30px;
+            box-shadow: 
+                8px 8px 16px #bebebe,
+                -8px -8px 16px #ffffff;
+        }
+
+        /* Claymorphism buttons */
+        .btn-clay {
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            box-shadow: 
+                6px 6px 12px #bebebe, 
+                -6px -6px 12px #ffffff;
+            transition: all 0.2s ease-in-out;
+            color: #333;
+            font-weight: 600;
+        }
+        .btn-clay:hover {
+            box-shadow: 
+                3px 3px 6px #bebebe, 
+                -3px -3px 6px #ffffff;
+            transform: scale(0.98);
+        }
+        .btn-clay:active {
+            box-shadow: inset 2px 2px 5px #bebebe, inset -3px -3px 7px #ffffff;
+        }
+        .btn-clay:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+            transform: none;
+        }
+
+        /* Primary button for actions */
+        .btn-primary-clay {
+            background-color: #6a5acd; /* Medium Slate Blue */
+            color: white;
+            box-shadow: 
+                8px 8px 16px #4b4291,
+                -8px -8px 16px #8972ff;
+            border-radius: 20px;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary-clay:hover {
+            background-color: #7b68ee;
+            box-shadow: 
+                4px 4px 8px #4b4291, 
+                -4px -4px 8px #8972ff;
+            transform: scale(0.98);
+        }
+        .btn-primary-clay:active {
+            box-shadow: inset 2px 2px 5px #4b4291, inset -3px -3px 7px #8972ff;
+        }
+        .btn-primary-clay:disabled {
+            background-color: #999;
+            box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+            color: #eee;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Input field styling */
+        .input-clay {
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            box-shadow: inset 4px 4px 8px #bebebe, inset -4px -4px 8px #ffffff;
+            color: #333;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-clay:focus {
+            outline: none;
+            box-shadow: inset 2px 2px 5px #bebebe, inset -3px -3px 7px #ffffff, 0 0 0 3px #6a5acd;
+        }
+
+        /* Feedback text colors */
+        .text-win { color: #28a745; }
+        .text-loss { color: #dc3545; }
+        .text-error { color: #ffc107; }
+        .text-hint { color: #007bff; }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .shake-anim {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes pulse-win {
+            0% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 15px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        .win-anim {
+            animation: pulse-win 1.5s ease-out;
+            background-color: #e0ffe0 !important;
+        }
+
+        @keyframes pulse-loss {
+            0% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 15px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff, 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        .loss-anim {
+            animation: pulse-loss 1.5s ease-out;
+            background-color: #ffe0e0 !important;
+        }
+
+        /* Test specific styles */
+        .test-results { 
+            border-top: 1px solid #ccc; 
+            margin-top: 20px; 
+            padding-top: 20px;
+            text-align: left;
+        }
+        .test-results h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .test-results ul {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 10px;
+        }
+        .test-results li {
+            padding: 5px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .test-results .pass { color: #28a745; font-weight: 600; }
+        .test-results .fail { color: #dc3545; font-weight: 600; }
+
+        /* Helper to hide elements */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- GAME SECTION -->
+    <div id="gameContainer" class="game-card w-full max-w-md p-6 sm:p-8 transition-all duration-300 mb-6">
+        
+        <!-- Difficulty Screen -->
+        <div id="difficultyScreen">
+            <h1 class="text-3xl font-bold text-center mb-2 text-gray-800">Number Guesser</h1>
+            <p class="text-gray-600 text-center text-lg mb-6">Choose your challenge:</p>
+            <div class="flex flex-col space-y-4">
+                <button id="btnEasy" class="btn-clay w-full text-lg py-3">
+                    Easy <span class="text-sm font-normal block">(10 Guesses)</span>
+                </button>
+                <button id="btnMedium" class="btn-clay w-full text-lg py-3">
+                    Medium <span class="text-sm font-normal block">(7 Guesses)</span>
+                </button>
+                <button id="btnHard" class="btn-clay w-full text-lg py-3">
+                    Hard <span class="text-sm font-normal block">(5 Guesses)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <h1 class="text-3xl font-bold text-center mb-4 text-gray-800">Guess The Number!</h1>
+            
+            <p id="feedbackMessage" class="text-center text-lg font-medium text-gray-700 h-12 my-4">
+                Guess a number between 1 & 100
+            </p>
+
+            <div class="text-center mb-6">
+                <span class="text-6xl font-extrabold text-indigo-500" id="guessesLeft">10</span>
+                <p class="text-sm text-gray-500 uppercase tracking-wider mt-2">Attempts Left</p>
+            </div>
+            
+            <form id="guessForm" class="flex flex-col space-y-4">
+                <input
+                    type="number"
+                    id="guessInput"
+                    class="input-clay w-full p-4 text-xl"
+                    placeholder="Your Guess"
+                    min="1"
+                    max="100"
+                    required
+                />
+                <button type="submit" id="guessButton" class="btn-primary-clay w-full py-3 text-lg">
+                    GUESS
+                </button>
+            </form>
+
+            <button id="restartButton" class="btn-clay w-full py-3 text-lg mt-4">
+                Change Difficulty
+            </button>
+        </div>
+    </div>
+
+    <!-- TEST SUITE SECTION -->
+    <div class="w-full max-w-md text-center">
+        <button id="runTestsButton" class="btn-clay py-2 px-4 text-sm mb-4">
+            Run Unit Tests
+        </button>
+        
+        <div id="testResultsContainer" class="game-card test-results p-6 hidden">
+            <h2 class="text-gray-800">Test Results</h2>
+            <p class="text-sm text-gray-600">Check the console (F12) for detailed logs.</p>
+            <ul id="testList" class="text-sm"></ul>
+            <p id="summaryMessage" class="mt-4 font-bold"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- CORE GAME LOGIC (TESTED FUNCTIONS) ---
+
+        /**
+         * Generates a random secret number between 1 and 100.
+         * @returns {number} The secret number.
+         */
+        function generateSecretNumber() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+
+        /**
+         * Checks the player's guess against the secret number.
+         * @param {number} guess The player's current guess.
+         * @param {number} secret The secret number to guess.
+         * @returns {string} 'correct', 'too_high', or 'too_low'.
+         */
+        function checkGuess(guess, secret) {
+            if (guess === secret) {
+                return 'correct';
+            } else if (guess > secret) {
+                return 'too_high';
+            } else {
+                return 'too_low';
+            }
+        }
+
+        // --- GAME STATE AND UI ELEMENTS ---
+
+        const gameContainer = document.getElementById('gameContainer');
+        const difficultyScreen = document.getElementById('difficultyScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        
+        const btnEasy = document.getElementById('btnEasy');
+        const btnMedium = document.getElementById('btnMedium');
+        const btnHard = document.getElementById('btnHard');
+        
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const guessesLeftDisplay = document.getElementById('guessesLeft');
+        const guessForm = document.getElementById('guessForm');
+        const guessInput = document.getElementById('guessInput');
+        const guessButton = document.getElementById('guessButton');
+        const restartButton = document.getElementById('restartButton');
+
+        let secretNumber;
+        let maxAttempts;
+        let attemptsLeft;
+
+        // --- GAME CONTROL FUNCTIONS ---
+
+        /**
+         * Starts the game with the chosen difficulty
+         */
+        function startGame(difficulty) {
+            if (difficulty === 'easy') {
+                maxAttempts = 10;
+            } else if (difficulty === 'medium') {
+                maxAttempts = 7;
+            } else {
+                maxAttempts = 5;
+            }
+            
+            attemptsLeft = maxAttempts;
+            secretNumber = generateSecretNumber(); // Use the tested function
+
+            // Update UI
+            guessesLeftDisplay.textContent = attemptsLeft;
+            updateFeedback('Guess a number between 1 & 100', 'default');
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessButton.disabled = false;
+            gameContainer.classList.remove('win-anim', 'loss-anim');
+            gameContainer.style.backgroundColor = '#e0e0e0';
+
+            // Show game screen, hide difficulty screen
+            difficultyScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            guessInput.focus();
+        }
+
+        /**
+         * Handles the guess submission
+         */
+        function handleGuess(e) {
+            e.preventDefault();
+            
+            const guess = parseInt(guessInput.value);
+
+            guessInput.value = '';
+            guessInput.focus();
+
+            // --- Input Validation ---
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                updateFeedback('Please enter a number between 1 & 100', 'error');
+                gameContainer.classList.add('shake-anim');
+                setTimeout(() => gameContainer.classList.remove('shake-anim'), 500);
+                return;
+            }
+
+            // --- Game Logic ---
+            attemptsLeft--;
+            guessesLeftDisplay.textContent = attemptsLeft;
+            
+            const result = checkGuess(guess, secretNumber); // Use the tested function
+
+            if (result === 'correct') {
+                // WIN
+                endGame(true);
+            } else if (attemptsLeft === 0) {
+                // LOSE
+                endGame(false);
+            } else {
+                // CONTINUE
+                const feedback = result === 'too_high' ? 'Too High! Try again.' : 'Too Low! Try again.';
+                updateFeedback(feedback, 'hint');
+                
+                // Add a shake animation for wrong guesses
+                if (attemptsLeft < maxAttempts - 1) {
+                    gameContainer.classList.add('shake-anim');
+                    setTimeout(() => gameContainer.classList.remove('shake-anim'), 500);
+                }
+            }
+        }
+
+        /**
+         * Ends the game (Win/Loss)
+         */
+        function endGame(didWin) {
+            guessInput.disabled = true;
+            guessButton.disabled = true;
+
+            if (didWin) {
+                updateFeedback(`YOU GOT IT! The number was ${secretNumber}!`, 'win');
+                gameContainer.classList.add('win-anim');
+            } else {
+                updateFeedback(`Game Over! The number was ${secretNumber}.`, 'loss');
+                gameContainer.classList.add('loss-anim');
+            }
+        }
+
+        /**
+         * Resets the game to the difficulty selection screen
+         */
+        function resetToDifficultyScreen() {
+            gameScreen.classList.add('hidden');
+            difficultyScreen.classList.remove('hidden');
+            gameContainer.classList.remove('win-anim', 'loss-anim');
+            gameContainer.style.backgroundColor = '#e0e0e0';
+        }
+
+        /**
+         * Updates the feedback message with appropriate styling
+         */
+        function updateFeedback(message, type) {
+            feedbackMessage.textContent = message;
+            
+            // Remove previous color classes
+            feedbackMessage.classList.remove('text-win', 'text-loss', 'text-error', 'text-hint', 'text-gray-700');
+
+            switch(type) {
+                case 'win':
+                    feedbackMessage.classList.add('text-win');
+                    break;
+                case 'loss':
+                    feedbackMessage.classList.add('text-loss');
+                    break;
+                case 'error':
+                    feedbackMessage.classList.add('text-error');
+                    break;
+                case 'hint':
+                    feedbackMessage.classList.add('text-hint');
+                    break;
+                default:
+                    feedbackMessage.classList.add('text-gray-700');
+            }
+        }
+
+        // --- GAME EVENT LISTENERS ---
+        btnEasy.addEventListener('click', () => startGame('easy'));
+        btnMedium.addEventListener('click', () => startGame('medium'));
+        btnHard.addEventListener('click', () => startGame('hard'));
+        guessForm.addEventListener('submit', handleGuess);
+        restartButton.addEventListener('click', resetToDifficultyScreen);
+
+        // --- UNIT TESTING IMPLEMENTATION ---
+
+        const runTestsButton = document.getElementById('runTestsButton');
+        const testResultsContainer = document.getElementById('testResultsContainer');
+        const testList = document.getElementById('testList');
+        const summaryMessage = document.getElementById('summaryMessage');
+
+        let totalTests = 0;
+        let passedTests = 0;
+        
+        /**
+         * Logs test results to console and UI.
+         */
+        function assert(condition, message) {
+            totalTests++;
+            const li = document.createElement('li');
+            
+            if (condition) {
+                passedTests++;
+                li.innerHTML = `<span class="pass">PASS</span>: ${message}`;
+                console.log(`PASS: ${message}`);
+            } else {
+                li.innerHTML = `<span class="fail">FAIL</span>: ${message}`;
+                console.error(`FAIL: ${message}`);
+            }
+            testList.appendChild(li);
+        }
+
+        /**
+         * Executes the full test suite.
+         */
+        function runTestSuite() {
+            // Reset state
+            totalTests = 0;
+            passedTests = 0;
+            testList.innerHTML = '';
+            summaryMessage.textContent = '';
+            console.clear();
+
+            testResultsContainer.classList.remove('hidden');
+            console.log("--- Starting Number Guesser Test Suite ---");
+
+            // Test Group: Number Generation
+            testList.innerHTML += '<li class="font-bold mt-2 mb-1">Testing Number Generation</li>';
+            console.log("--- Testing Number Generation ---");
+            const secret = generateSecretNumber();
+            
+            assert(typeof secret === 'number', 'Secret number should be a number.');
+            assert(secret >= 1 && secret <= 100, `Secret number (${secret}) should be between 1 and 100.`);
+
+            // Verify range consistency over multiple runs
+            for (let i = 0; i < 5; i++) {
+                const s = generateSecretNumber();
+                assert(s >= 1 && s <= 100, `Iteration ${i+1}: Generated number (${s}) is within range [1, 100].`);
+            }
+
+            // Test Group: Guess Evaluation
+            testList.innerHTML += '<li class="font-bold mt-2 mb-1">Testing Guess Evaluation</li>';
+            console.log("--- Testing Guess Evaluation ---");
+            const fixedSecret = 50;
+
+            // Correct Guess
+            assert(checkGuess(50, fixedSecret) === 'correct', 'Guessing the secret number should return "correct".');
+            
+            // Too High
+            assert(checkGuess(75, fixedSecret) === 'too_high', 'Guessing 75 against 50 should return "too_high".');
+            assert(checkGuess(51, fixedSecret) === 'too_high', 'Guessing 51 against 50 should return "too_high".');
+
+            // Too Low
+            assert(checkGuess(25, fixedSecret) === 'too_low', 'Guessing 25 against 50 should return "too_low".');
+            assert(checkGuess(49, fixedSecret) === 'too_low', 'Guessing 49 against 50 should return "too_low".');
+
+            // Boundary Condition (Minimum)
+            assert(checkGuess(1, 50) === 'too_low', 'Guessing 1 against 50 should return "too_low".');
+
+            // Boundary Condition (Maximum)
+            assert(checkGuess(100, 50) === 'too_high', 'Guessing 100 against 50 should return "too_high".');
+            
+            
+            // Test Summary
+            const finalMessage = `Test Summary: ${passedTests} / ${totalTests} tests passed.`;
+            console.log(`\n--- ${finalMessage} ---`);
+            summaryMessage.textContent = finalMessage;
+            summaryMessage.classList.remove('pass', 'fail');
+            summaryMessage.classList.add(passedTests === totalTests ? 'pass' : 'fail');
+        }
+
+        // --- TEST EVENT LISTENER ---
+        runTestsButton.addEventListener('click', runTestSuite);
+
+    </script>
+</body>
+</html>
